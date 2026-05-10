@@ -1,0 +1,47 @@
+# AES Encryption and Decryption using Python
+# Install package:
+# pip install pycryptodome
+
+from Crypto.Cipher import AES
+from Crypto.Random import get_random_bytes
+from Crypto.Util.Padding import pad, unpad
+import base64
+
+# 16-byte secret key for AES-128
+key = b"1234567890abcdef"
+
+# Original plaintext
+plain_text = "Hello i2it, this is AES encryption!"
+
+print("Original Text:", plain_text)
+
+# Generate random IV
+iv = get_random_bytes(16)
+
+# Create AES cipher object
+cipher = AES.new(key, AES.MODE_CBC, iv)
+
+# Encrypt the plaintext
+cipher_text = cipher.encrypt(pad(plain_text.encode(), AES.block_size))
+
+# Convert to Base64 for readable output
+iv_base64 = base64.b64encode(iv).decode('utf-8')
+cipher_base64 = base64.b64encode(cipher_text).decode('utf-8')
+
+print("\nEncrypted:")
+print("\nIV:", iv_base64)
+print("\nCiphertext:", cipher_base64)
+
+# ---------------- Decryption ----------------
+
+# Create cipher object for decryption
+decrypt_cipher = AES.new(key, AES.MODE_CBC, iv)
+
+# Decrypt the ciphertext
+decrypted_text = unpad(
+    decrypt_cipher.decrypt(base64.b64decode(cipher_base64)),
+    AES.block_size
+).decode('utf-8')
+
+print("\nDecrypted Text:\n")
+print(decrypted_text)
